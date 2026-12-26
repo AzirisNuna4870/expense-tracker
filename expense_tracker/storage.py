@@ -17,16 +17,21 @@ class CSVStorage:
 
     def __init__(self, path):
         self.path = Path(path)
+        self.warnings: list[str] = []
 
     def load(self) -> list[Expense]:
-        """Загружает записи из файла."""
+        """Загружает записи. Некорректные строки пропускаются с предупреждением."""
+        self.warnings = []
         if not self.path.exists():
             return []
         expenses = []
         with self.path.open("r", encoding="utf-8", newline="") as f:
             reader = csv.DictReader(f)
-            for row in reader:
-                expenses.append(Expense.from_row(row))
+            for line_no, row in enumerate(reader, start=2):
+                try:
+                    expenses.append(Expense.from_row(row))
+                except (ValueError, KeyError, TypeError) as e:
+                    self.warnings.append(f"строка {line_no} пропущена: {e}")
         return expenses
 
 
