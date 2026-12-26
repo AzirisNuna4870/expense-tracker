@@ -47,3 +47,13 @@ class CSVStorage:
         expenses.append(expense)
         self.save(expenses)
         return expense
+
+
+    def remove(self, id_: int) -> bool:
+        """Удаляет запись по id. Возвращает True, если запись была найдена."""
+        expenses = self.load()
+        remaining = [e for e in expenses if e.id != id_]
+        if len(remaining) == len(expenses):
+            return False
+        self.save(remaining)
+        return True
