@@ -43,8 +43,29 @@ def cmd_add(storage, args) -> int:
 
 
 
+def _period_filter(expenses, args) -> list:
+    """Применяет фильтр периода, если задан."""
+    if not (args.date_from or args.date_to):
+        return expenses
+    start = validate_date(args.date_from) if args.date_from else None
+    end = validate_date(args.date_to) if args.date_to else None
+    return stats.in_period(expenses, start, end)
+
+
+
 def cmd_list(storage, args) -> int:
-    expenses = storage.load()
+    try:
+        expenses = _period_filter(storage.load(), args)
+    except ValidationError as e:
+        print(f"Ошибка: {e}")
+        return 1
+    for warning in storage.warnings:
+        print(f"Предупреждение: {warning}", file=sys.stderr)
+    if args.category:
+        wanted = args.category.strip().lower()
+        expenses = [e for e in expenses if e.category == wanted]
+    if args.query:
+        expenses = stats.search(expenses, args.query)
     if not expenses:
         print("Записей нет.")
         return 0
