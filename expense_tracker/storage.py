@@ -28,3 +28,13 @@ class CSVStorage:
             for row in reader:
                 expenses.append(Expense.from_row(row))
         return expenses
+
+
+    def save(self, expenses: list[Expense]) -> None:
+        """Перезаписывает файл данными."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=FIELDS)
+            writer.writeheader()
+            for exp in expenses:
+                writer.writerow(exp.to_row())
