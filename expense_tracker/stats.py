@@ -45,3 +45,16 @@ def by_month(expenses: list[Expense]) -> dict[str, float]:
     for e in expenses:
         sums[e.date[:7]] += e.amount
     return dict(sorted(sums.items()))
+
+
+
+def search(expenses: list[Expense], query: str) -> list[Expense]:
+    """Поиск по подстроке в описании и категории."""
+    q = (query or "").strip().lower()
+    if not q:
+        return list(expenses)
+    return [
+        e
+        for e in expenses
+        if q in e.description.lower() or q in e.category.lower()
+    ]
