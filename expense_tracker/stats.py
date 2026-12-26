@@ -27,3 +27,10 @@ def in_period(expenses: list[Expense], start=None, end=None) -> list[Expense]:
         for e in expenses
         if (start is None or e.date >= start) and (end is None or e.date <= end)
     ]
+
+
+
+def average_per_day(expenses: list[Expense]) -> float:
+    """Средний расход в день."""
+    days = {e.date for e in expenses}
+    return round(total(expenses) / len(days), 2)
