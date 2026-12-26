@@ -38,3 +38,12 @@ class CSVStorage:
             writer.writeheader()
             for exp in expenses:
                 writer.writerow(exp.to_row())
+
+
+    def add(self, expense: Expense) -> Expense:
+        """Добавляет запись, назначая следующий свободный id."""
+        expenses = self.load()
+        expense.id = max((e.id for e in expenses), default=0) + 1
+        expenses.append(expense)
+        self.save(expenses)
+        return expense
