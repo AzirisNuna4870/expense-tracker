@@ -17,3 +17,13 @@ def by_category(expenses: list[Expense]) -> dict[str, float]:
     for e in expenses:
         sums[e.category] += e.amount
     return dict(sorted(sums.items(), key=lambda kv: kv[1], reverse=True))
+
+
+
+def in_period(expenses: list[Expense], start=None, end=None) -> list[Expense]:
+    """Фильтр по периоду дат (включительно)."""
+    return [
+        e
+        for e in expenses
+        if (start is None or e.date >= start) and (end is None or e.date <= end)
+    ]
