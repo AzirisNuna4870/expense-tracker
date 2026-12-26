@@ -1,7 +1,9 @@
 """Интерфейс командной строки."""
 
 import argparse
+import json
 import sys
+from pathlib import Path
 
 from . import report, stats
 from .models import Expense
@@ -33,6 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_stats.add_argument("--top", type=int, default=3, help="сколько топ-категорий показать")
     p_remove = sub.add_parser("remove", help="удалить расход по id")
     p_remove.add_argument("id", type=int)
+    p_export = sub.add_parser("export", help="экспорт данных в JSON или CSV")
+    p_export.add_argument("--format", choices=("csv", "json"), default="json")
+    p_export.add_argument("--out", required=True, help="файл результата")
     return parser
 
 
@@ -103,11 +108,32 @@ def cmd_remove(storage, args) -> int:
     return 1
 
 
+
+def cmd_export(storage, args) -> int:
+    expenses = storage.load()
+    out = Path(args.out)
+    if args.format == "json":
+        out.write_text(
+            json.dumps([e.to_row() for e in expenses], ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    else:
+        import csv
+        with out.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=["id", "date", "category", "amount", "description"])
+            writer.writeheader()
+            for e in expenses:
+                writer.writerow(e.to_row())
+    print(f"Экспортировано записей: {len(expenses)} -> {out}")
+    return 0
+
+
 COMMANDS = {
     "add": cmd_add,
     "list": cmd_list,
     "stats": cmd_stats,
     "remove": cmd_remove,
+    "export": cmd_export,
 }
 
 
