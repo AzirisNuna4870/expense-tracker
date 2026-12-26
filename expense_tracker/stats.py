@@ -36,3 +36,12 @@ def average_per_day(expenses: list[Expense]) -> float:
         return 0.0
     days = {e.date for e in expenses}
     return round(total(expenses) / len(days), 2)
+
+
+
+def by_month(expenses: list[Expense]) -> dict[str, float]:
+    """Суммы по месяцам (ГГГГ-ММ) в хронологическом порядке."""
+    sums: dict[str, float] = defaultdict(float)
+    for e in expenses:
+        sums[e.date[:7]] += e.amount
+    return dict(sorted(sums.items()))
