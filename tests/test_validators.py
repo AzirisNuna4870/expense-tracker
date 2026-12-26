@@ -30,7 +30,8 @@ def test_rejects_bad_format():
         validate_date("31.12.2026")
 
 
-def test_accepts_plain_number():
+def test_accepts_comma_as_decimal_separator():
+    assert validate_amount("129,90") == 129.90
     assert validate_amount(42) == 42.0
 
 

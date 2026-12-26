@@ -34,7 +34,7 @@ def validate_date(value: str) -> str:
 def validate_amount(value) -> float:
     """Проверяет сумму: положительное число, не больше MAX_AMOUNT."""
     try:
-        amount = float(str(value))
+        amount = float(str(value).replace(",", ".").replace(" ", ""))
     except ValueError:
         raise ValidationError(f"Сумма должна быть числом, получено: {value!r}") from None
     if amount <= 0:
