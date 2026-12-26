@@ -1,0 +1,25 @@
+@startuml
+actor Пользователь as U
+
+node "expense-tracker" as App {
+  node "CLI (cli.py)" as CLI
+  node "Валидация (validators.py)" as VAL
+  node "Статистика и отчёты\n(stats.py, report.py)" as SR
+  node "Хранилище (storage.py)" as ST
+}
+
+file "expenses.csv" as DB
+file "report.json / report.csv" as OUT
+file "examples/expenses.csv" as DEMO
+
+U --> CLI : команды add/list/remove/stats/export
+CLI --> VAL : проверка даты, суммы, категории
+VAL --> ST : корректные записи
+ST --> DB : чтение и запись
+DB --> ST : записи, предупреждения о битых строках
+ST --> SR : список Expense
+SR --> CLI : таблицы и сводки
+CLI --> U : отчёт в консоль, коды возврата
+CLI --> OUT : экспорт json/csv
+DEMO --> U : пример данных для проверки
+@enduml
