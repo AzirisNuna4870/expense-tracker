@@ -22,6 +22,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("--category", help="категория: " + ", ".join(CATEGORIES))
     p_add.add_argument("--amount", help="сумма, например 129.90")
     p_add.add_argument("--description", default="", help="описание")
+    p_list = sub.add_parser("list", help="показать расходы")
+    p_list.add_argument("--from", dest="date_from", help="начало периода ГГГГ-ММ-ДД")
+    p_list.add_argument("--to", dest="date_to", help="конец периода ГГГГ-ММ-ДД")
+    p_list.add_argument("--category", help="фильтр по категории")
+    p_list.add_argument("--query", help="поиск по описанию")
     return parser
 
 
@@ -37,8 +42,19 @@ def cmd_add(storage, args) -> int:
     return 0
 
 
+
+def cmd_list(storage, args) -> int:
+    expenses = storage.load()
+    if not expenses:
+        print("Записей нет.")
+        return 0
+    print(report.render_expenses(expenses))
+    return 0
+
+
 COMMANDS = {
     "add": cmd_add,
+    "list": cmd_list,
 }
 
 
