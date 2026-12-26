@@ -1,0 +1,30 @@
+"""Хранение расходов в CSV-файле."""
+
+import csv
+from pathlib import Path
+
+from .models import Expense
+
+FIELDS = ["id", "date", "category", "amount", "description"]
+
+
+class StorageError(RuntimeError):
+    """Ошибка работы с хранилищем."""
+
+
+class CSVStorage:
+    """Читает и записывает список расходов в CSV."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+
+    def load(self) -> list[Expense]:
+        """Загружает записи из файла."""
+        if not self.path.exists():
+            return []
+        expenses = []
+        with self.path.open("r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                expenses.append(Expense.from_row(row))
+        return expenses
