@@ -27,6 +27,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_list.add_argument("--to", dest="date_to", help="конец периода ГГГГ-ММ-ДД")
     p_list.add_argument("--category", help="фильтр по категории")
     p_list.add_argument("--query", help="поиск по описанию")
+    p_stats = sub.add_parser("stats", help="сводка по расходам")
+    p_stats.add_argument("--from", dest="date_from", help="начало периода ГГГГ-ММ-ДД")
+    p_stats.add_argument("--to", dest="date_to", help="конец периода ГГГГ-ММ-ДД")
+    p_stats.add_argument("--top", type=int, default=3, help="сколько топ-категорий показать")
     return parser
 
 
@@ -73,9 +77,25 @@ def cmd_list(storage, args) -> int:
     return 0
 
 
+
+def cmd_stats(storage, args) -> int:
+    try:
+        expenses = _period_filter(storage.load(), args)
+    except ValidationError as e:
+        print(f"Ошибка: {e}")
+        return 1
+    print(report.render_summary(expenses))
+    if expenses:
+        top = stats.top_categories(expenses, max(args.top, 0))
+        if top:
+            print("Топ-" + str(len(top)) + ": " + ", ".join(f"{c} ({a:.2f})" for c, a in top))
+    return 0
+
+
 COMMANDS = {
     "add": cmd_add,
     "list": cmd_list,
+    "stats": cmd_stats,
 }
 
 
