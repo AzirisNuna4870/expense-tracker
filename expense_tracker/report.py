@@ -30,3 +30,10 @@ def render_table(headers: list[str], rows: list[list]) -> str:
     out.extend(fmt_row(row) for row in rows)
     out.append(border)
     return "\n".join(out)
+
+
+
+def render_expenses(expenses: list[Expense]) -> str:
+    """Таблица записей."""
+    rows = [[e.id, e.date, e.category, f"{e.amount:.2f}", e.description] for e in expenses]
+    return render_table(["id", "дата", "категория", "сумма", "описание"], rows)
