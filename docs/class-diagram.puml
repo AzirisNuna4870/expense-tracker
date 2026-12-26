@@ -1,0 +1,61 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Expense {
+  +id: int
+  +date: str
+  +category: str
+  +amount: float
+  +description: str
+  +create(id, date, category, amount, description): Expense
+  +from_row(row: dict): Expense
+  +to_row(): dict
+}
+
+class CSVStorage {
+  +path: Path
+  +warnings: list[str]
+  +load(): list[Expense]
+  +save(expenses: list[Expense])
+  +add(expense: Expense): Expense
+  +remove(id: int): bool
+}
+
+class Cli {
+  +build_parser(): ArgumentParser
+  +main(argv: list[str]): int
+}
+
+class StatsModule {
+  +total(expenses): float
+  +by_category(expenses): dict
+  +in_period(expenses, start, end): list[Expense]
+  +average_per_day(expenses): float
+  +top_categories(expenses, n): list
+  +by_month(expenses): dict
+  +search(expenses, query): list[Expense]
+}
+
+class ReportModule {
+  +render_table(headers, rows): str
+  +render_expenses(expenses): str
+  +render_summary(expenses): str
+}
+
+class ValidatorsModule {
+  +CATEGORIES: tuple
+  +validate_date(value): str
+  +validate_amount(value): float
+  +validate_category(value): str
+  +validate_description(value): str
+}
+
+Cli --> CSVStorage : читает/пишет
+Cli --> StatsModule : считает статистику
+Cli --> ReportModule : выводит отчёты
+Cli --> ValidatorsModule : проверяет ввод
+CSVStorage --> Expense : создаёт из строк CSV
+StatsModule --> Expense
+ReportModule --> Expense
+ValidatorsModule <.. Expense : использует при создании
+@enduml
