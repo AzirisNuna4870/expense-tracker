@@ -31,6 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_stats.add_argument("--from", dest="date_from", help="начало периода ГГГГ-ММ-ДД")
     p_stats.add_argument("--to", dest="date_to", help="конец периода ГГГГ-ММ-ДД")
     p_stats.add_argument("--top", type=int, default=3, help="сколько топ-категорий показать")
+    p_remove = sub.add_parser("remove", help="удалить расход по id")
+    p_remove.add_argument("id", type=int)
     return parser
 
 
@@ -92,10 +94,20 @@ def cmd_stats(storage, args) -> int:
     return 0
 
 
+
+def cmd_remove(storage, args) -> int:
+    if storage.remove(args.id):
+        print(f"Запись id={args.id} удалена.")
+        return 0
+    print(f"Запись id={args.id} не найдена.")
+    return 1
+
+
 COMMANDS = {
     "add": cmd_add,
     "list": cmd_list,
     "stats": cmd_stats,
+    "remove": cmd_remove,
 }
 
 
